@@ -23,5 +23,6 @@ A chave `sb_publishable_...` do `config.js` é pública por design; quem protege
 
 ## Publicar
 
-- **Vercel:** cada push na `main` publica sozinho. O painel fica em `/shepass/painel/`.
+- **GitHub Pages** (branch `main`, raiz): cada push publica sozinho. O painel fica em
+  https://claraanacalves-wq.github.io/clarasystem/shepass/painel/
 - Se o endereço mudar, atualize em Supabase → **Authentication → URL Configuration** (Site URL e Redirect URLs).
