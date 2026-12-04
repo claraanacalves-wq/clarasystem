@@ -12,14 +12,24 @@ create table if not exists public.tarefas (
   ts    bigint default 0
 );
 
--- 2. Só os e-mails da equipe leem e editam. TROQUE pelos e-mails reais.
+-- 2. Só os e-mails da lista allowed_emails leem e editam
+create table if not exists public.allowed_emails (email text primary key);
+alter table public.allowed_emails enable row level security;
+
+create or replace function public.is_allowed() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.allowed_emails where email = lower(auth.jwt() ->> 'email'));
+$$;
+
 alter table public.tarefas enable row level security;
 
 drop policy if exists "equipe shepass" on public.tarefas;
 create policy "equipe shepass" on public.tarefas
   for all to authenticated
-  using      ((auth.jwt() ->> 'email') in ('EMAIL_DA_ANA', 'EMAIL_DO_MATHEUS'))
-  with check ((auth.jwt() ->> 'email') in ('EMAIL_DA_ANA', 'EMAIL_DO_MATHEUS'));
+  using      (public.is_allowed())
+  with check (public.is_allowed());
+
+-- Para liberar alguém: insert into public.allowed_emails values ('email@exemplo.com');
 
 -- 3. Atualização em tempo real entre os dois
 alter publication supabase_realtime add table public.tarefas;
