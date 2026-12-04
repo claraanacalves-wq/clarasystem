@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel ShePass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: quadro de trabalho da equipe, direto e caloroso, no tom da marca
+   IDEA: o passe ShePass — cada demanda é um ticket que atravessa as colunas até o lançamento
+   PICTURE: o próprio quadro, com a contagem para 08/03 no topo
+   COLOUR and TYPE: magenta #F30775 (Ana), roxo #7A1E9E (Matheus), ameixa #2A0A1B; Poppins
+   LAYOUT: cabeçalho ameixa com contagem e números, filtros, quatro colunas que rolam de lado no celular */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6fa,#14050d);--card:light-dark(#ffffff,#2a0a1b);--col:light-dark(#fbe6ef,#1f0814);
+--ink:light-dark(#2a0a1b,#fbe9f1);--soft:light-dark(#7d5a6b,#c9a3b5);--line:light-dark(#f2cfe0,#4a1d33);
+--ana:#F30775;--mat:light-dark(#7A1E9E,#c27be0);--late:light-dark(#c62828,#ff7a7a);--soon:light-dark(#b26a00,#ffc46b);--ok:light-dark(#1f7a4d,#6fdca4);
+--head:#2A0A1B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ana);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--head);color:#fff;padding:28px max(16px,4vw) 22px}
+.top .wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.brand{font-weight:700;font-size:15px;color:#ff8fc0;letter-spacing:.02em}
+h1{margin:4px 0 0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:600;text-wrap:balance}
+.count{text-align:right}
+.count b{display:block;font-size:clamp(40px,6vw,64px);line-height:1;color:#F30775;font-weight:700}
+.count span{font-size:14px;color:#f3c6da}
+.stats{max-width:1320px;margin:22px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.st{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}
+.st small{display:block;font-size:13px;color:#f3c6da}
+.st strong{font-size:26px;font-weight:600}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#F30775;width:0;transition:width .4s}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top .wrap{grid-template-columns:1fr}.count{text-align:left}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div><div class="brand">ShePass</div><h1>Painel de demandas do lançamento</h1></div>
+    <div class="count"><b id="days">–</b><span id="daysTxt">dias para o lançamento, 08/03</span></div>
+  </div>
+  <div class="stats">
+    <div class="st"><small>Concluídas</small><strong id="sDone">–</strong><div class="bar"><i id="sBar"></i></div></div>
+    <div class="st"><small>Atrasadas</small><strong id="sLate">–</strong></div>
+    <div class="st"><small>Vencem em 7 dias</small><strong id="sSoon">–</strong></div>
+    <div class="st"><small>Abertas com a Ana</small><strong id="sAna">–</strong></div>
+    <div class="st"><small>Abertas com o Matheus</small><strong id="sMat">–</strong></div>
+  </div>
+</header>
+
+<style>
+.tools{max-width:1320px;margin:18px auto 0;padding:0 max(16px,4vw);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:var(--col);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;color:var(--soft);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(42,10,27,.15)}
+select.f{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--soft);font-size:14px;min-height:44px}
+label.chk input{width:18px;height:18px;accent-color:var(--ana)}
+.new{margin-left:auto;border:0;background:var(--ana);color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:600}
+.note{max-width:1320px;margin:12px auto 0;padding:0 max(16px,4vw);font-size:14px;color:var(--soft)}
+.note[hidden]{display:none}
+</style>
+<div class="tools">
+  <div class="seg" id="who" role="group" aria-label="Filtrar por dono">
+    <button aria-pressed="true" data-v="">Todas</button><button aria-pressed="false" data-v="Ana">Ana</button><button aria-pressed="false" data-v="Matheus">Matheus</button><button aria-pressed="false" data-v="Ambos">Ambos</button>
+  </div>
+  <select class="f" id="phase" aria-label="Filtrar por fase">
+    <option value="">Todas as fases</option>
+    <option value="1">1 · Base</option><option value="2">2 · Beta e comercial</option><option value="3">3 · Ajustes e lojas</option><option value="4">4 · Aquecimento</option><option value="5">5 · Lançamento</option>
+  </select>
+  <label class="chk"><input type="checkbox" id="urgent"> Só atrasadas e próximos 7 dias</label>
+  <button class="new" id="addBtn">+ Nova demanda</button>
+</div>
+<p class="note" id="status">Carregando demandas…</p>
+
+<style>
+.login{max-width:440px;margin:24px auto 0;padding:22px;background:var(--card);border-radius:18px;border:1px solid var(--line)}
+.login[hidden]{display:none}
+.login h2{margin:0 0 6px;font-size:20px;font-weight:600}
+.login p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.login form{display:flex;gap:8px;flex-wrap:wrap}
+.login input{flex:1 1 220px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.login button{border:0;background:var(--ana);color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:600}
+.who-am-i{max-width:1320px;margin:6px auto 0;padding:0 max(16px,4vw);font-size:13px;color:var(--soft)}
+.who-am-i[hidden]{display:none}
+.who-am-i button{border:0;background:none;color:var(--ana);text-decoration:underline;padding:0 4px}
+</style>
+<section class="login" id="login" hidden>
+  <h2>Entrar no painel</h2>
+  <p>Digite seu e-mail. Você recebe um link de acesso, sem senha.</p>
+  <form id="loginForm"><input type="email" id="email" required placeholder="seu@email.com" autocomplete="email"><button type="submit">Enviar link</button></form>
+</section>
+<p class="who-am-i" id="me" hidden></p>
+
+<style>
+.board{max-width:1320px;margin:14px auto 40px;padding:0 max(16px,4vw);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:var(--col);border-radius:18px;padding:12px;min-height:200px;transition:outline-color .15s;outline:2px dashed transparent}
+.col.over{outline-color:var(--ana)}
+.col h2{font-size:15px;font-weight:600;margin:2px 4px 10px;display:flex;justify-content:space-between}
+.col h2 span{color:var(--soft);font-weight:500}
+.list{display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--soft);font-size:13px;padding:14px 6px;text-align:center}
+.card{background:var(--card);border-radius:14px;padding:12px 12px 10px;border-left:4px solid var(--c,var(--line));box-shadow:0 1px 2px rgba(42,10,27,.08);cursor:grab}
+.card.dragging{opacity:.4}
+.card.done{opacity:.62}.card.done .t{text-decoration:line-through}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--soft)}
+.t{margin:6px 0 8px;font-size:14.5px;line-height:1.4}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.who{font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px;color:#fff;background:var(--c)}
+.due{font-size:12.5px;white-space:nowrap;margin-right:auto}
+.due.late{color:var(--late);font-weight:600}.due.soon{color:var(--soon);font-weight:600}.due.ok{color:var(--ok)}
+.mv{border:1px solid var(--line);background:none;border-radius:10px;width:34px;height:34px;color:var(--soft)}
+.mv:disabled{opacity:.3;cursor:default}
+@media(max-width:900px){.board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.col{flex:0 0 82%;scroll-snap-align:start}}
+</style>
+<main class="board" id="board"></main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(20,5,13,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg[hidden]{display:none}
+.box{background:var(--card);border-radius:20px;padding:22px;width:min(520px,100%);max-height:92vh;overflow:auto}
+.box h3{margin:0 0 14px;font-size:20px;font-weight:600}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:14px;color:var(--soft)}
+.fld input,.fld select,.fld textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.acts .save{border:0;background:var(--ana);color:#fff;border-radius:999px;padding:10px 22px;min-height:44px;font-weight:600}
+.acts .ghost{border:1px solid var(--line);background:none;border-radius:999px;padding:10px 18px;min-height:44px}
+.acts .del{margin-right:auto;border:0;background:none;color:var(--late);min-height:44px}
+</style>
+<div class="dlg" id="dlg" hidden>
+  <form class="box" id="form">
+    <h3 id="dlgTitle">Nova demanda</h3>
+    <label class="fld">Demanda<textarea id="fT" rows="2" required></textarea></label>
+    <div class="two">
+      <label class="fld">Dono<select id="fW"><option>Ana</option><option>Matheus</option><option>Ambos</option></select></label>
+      <label class="fld">Prazo<input type="date" id="fD" required></label>
+    </div>
+    <div class="two">
+      <label class="fld">Fase<select id="fP"><option value="1">1 · Base</option><option value="2">2 · Beta e comercial</option><option value="3">3 · Ajustes e lojas</option><option value="4">4 · Aquecimento</option><option value="5">5 · Lançamento</option></select></label>
+      <label class="fld">Status<select id="fS"><option value="todo">A fazer</option><option value="doing">Em andamento</option><option value="wait">Aguardando</option><option value="done">Concluído</option></select></label>
+    </div>
+    <label class="fld">Observação<textarea id="fO" rows="2"></textarea></label>
+    <div class="acts">
+      <button type="button" class="del" id="delBtn" hidden>Excluir</button>
+      <button type="button" class="ghost" id="cancel">Cancelar</button>
+      <button type="submit" class="save">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const COLS=[["todo","A fazer"],["doing","Em andamento"],["wait","Aguardando"],["done","Concluído"]];
+const PH={1:"Base",2:"Beta e comercial",3:"Ajustes e lojas",4:"Aquecimento",5:"Lançamento"};
+const COLOR={Ana:"var(--ana)",Matheus:"var(--mat)",Ambos:"linear-gradient(90deg,var(--ana),var(--mat))"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const parse=s=>{const [y,m,d]=String(s||"").split("-").map(Number);return y?new Date(y,m-1,d):null};
+const diff=s=>{const d=parse(s);return d?Math.round((d-today())/864e5):null};
+const fmt=s=>{const d=parse(s);return d?d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}).replace(".",""):"sem prazo"};
+let tasks=[],db=null,canWrite=true,editing=null;
+const CFG=window.SHEPASS_CONFIG||{};
+const sb=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const TABLE="tarefas";
+const rowToTask=r=>({id:r.id,t:r.t,dono:r.dono,prazo:r.prazo,fase:r.fase,st:r.st,obs:r.obs||"",ts:r.ts});
+const newId=()=>"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const store={
+  async update(id,fields){const{error}=await sb.from(TABLE).update(fields).eq("id",id);if(error)throw error},
+  async save(id,data){const{error}=await sb.from(TABLE).upsert({id,...data});if(error)throw error},
+  async remove(id){const{error}=await sb.from(TABLE).delete().eq("id",id);if(error)throw error}
+};
+const F={who:"",phase:"",urgent:false};
+
+const lt=diff("2027-03-08");$("days").textContent=lt>0?lt:lt===0?"Hoje":"✓";
+if(lt<=0)$("daysTxt").textContent=lt===0?"é o dia do lançamento":"lançamento realizado";
+
+function dueInfo(t){
+  if(t.st==="done")return["ok","feito · "+fmt(t.prazo)];
+  const n=diff(t.prazo);if(n===null)return["","sem prazo"];
+  if(n<0)return["late",`atrasada ${-n} ${-n===1?"dia":"dias"} · ${fmt(t.prazo)}`];
+  if(n===0)return["soon","vence hoje"];
+  if(n<=7)return["soon",`em ${n} ${n===1?"dia":"dias"} · ${fmt(t.prazo)}`];
+  return["",fmt(t.prazo)];
+}
+function visible(t){
+  if(F.who&&t.dono!==F.who)return false;
+  if(F.phase&&String(t.fase)!==F.phase)return false;
+  if(F.urgent){const n=diff(t.prazo);if(t.st==="done"||n===null||n>7)return false}
+  return true;
+}
+function stats(){
+  const all=tasks.length,done=tasks.filter(t=>t.st==="done").length,open=tasks.filter(t=>t.st!=="done");
+  $("sDone").textContent=`${done}/${all}`;$("sBar").style.width=all?Math.round(done/all*100)+"%":"0";
+  $("sLate").textContent=open.filter(t=>diff(t.prazo)<0).length;
+  $("sSoon").textContent=open.filter(t=>{const n=diff(t.prazo);return n!==null&&n>=0&&n<=7}).length;
+  $("sAna").textContent=open.filter(t=>t.dono==="Ana"||t.dono==="Ambos").length;
+  $("sMat").textContent=open.filter(t=>t.dono==="Matheus"||t.dono==="Ambos").length;
+}
+function render(){
+  stats();
+  $("board").innerHTML=COLS.map(([k,name],i)=>{
+    const list=tasks.filter(t=>t.st===k&&visible(t)).sort((a,b)=>String(a.prazo).localeCompare(String(b.prazo)));
+    return `<section class="col" data-st="${k}" aria-label="${name}"><h2>${name}<span>${list.length}</span></h2><div class="list">${
+      list.length?list.map(t=>{const [cls,txt]=dueInfo(t);return `<article class="card ${t.st==="done"?"done":""}" draggable="${canWrite}" data-id="${esc(t.id)}" style="--c:${COLOR[t.dono]||"var(--line)"}">
+        <div class="meta"><span>Fase ${esc(t.fase)} · ${esc(PH[t.fase]||"")}</span></div>
+        <p class="t">${esc(t.t)}</p>
+        <div class="row"><span class="due ${cls}">${esc(txt)}</span><span class="who" style="--c:${COLOR[t.dono]||"var(--soft)"}">${esc(t.dono)}</span>
+        ${canWrite?`<button class="mv" data-mv="-1" aria-label="Voltar coluna" ${i===0?"disabled":""}>‹</button><button class="mv" data-mv="1" aria-label="Avançar coluna" ${i===3?"disabled":""}>›</button><button class="mv" data-ed aria-label="Editar">✎</button>`:""}</div>
+        ${t.obs?`<div class="meta" style="margin-top:6px">${esc(t.obs)}</div>`:""}
+      </article>`}).join(""):`<div class="empty">${k==="done"?"Arraste para cá o que ficou pronto":"Nada aqui com estes filtros"}</div>`
+    }</div></section>`;
+  }).join("");
+}
+async function move(id,st){
+  const t=tasks.find(x=>x.id===id);if(!t||t.st===st||!db)return;
+  t.st=st;render();
+  try{await store.update(id,{st,ts:Date.now()})}catch(e){fail(e)}
+}
+function fail(e){const denied=e&&(e.code==="42501"||e.code==="invalid_argument");$("status").hidden=false;$("status").textContent=denied?"Seu e-mail pode ver o painel, mas não editar. Peça para liberarem seu acesso no Supabase.":"Não foi possível salvar agora. Tente de novo em instantes.";if(denied){canWrite=false;render()}}
+
+$("board").addEventListener("click",e=>{
+  const card=e.target.closest(".card");if(!card)return;const id=card.dataset.id;
+  const mv=e.target.closest("[data-mv]");
+  if(mv){const t=tasks.find(x=>x.id===id);const i=COLS.findIndex(c=>c[0]===t.st)+Number(mv.dataset.mv);if(i>=0&&i<4)move(id,COLS[i][0]);return}
+  if(e.target.closest("[data-ed]"))openDlg(tasks.find(x=>x.id===id));
+});
+$("board").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;e.dataTransfer.setData("text/plain",c.dataset.id);c.classList.add("dragging")});
+$("board").addEventListener("dragend",e=>{const c=e.target.closest(".card");if(c)c.classList.remove("dragging")});
+$("board").addEventListener("dragover",e=>{const col=e.target.closest(".col");if(!col)return;e.preventDefault();document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
+$("board").addEventListener("dragleave",e=>{const col=e.target.closest(".col");if(col&&!col.contains(e.relatedTarget))col.classList.remove("over")});
+$("board").addEventListener("drop",e=>{const col=e.target.closest(".col");if(!col)return;e.preventDefault();col.classList.remove("over");move(e.dataTransfer.getData("text/plain"),col.dataset.st)});
+
+$("who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F.who=b.dataset.v;$("who").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("phase").addEventListener("change",e=>{F.phase=e.target.value;render()});
+$("urgent").addEventListener("change",e=>{F.urgent=e.target.checked;render()});
+
+function openDlg(t){
+  editing=t||null;$("dlgTitle").textContent=t?"Editar demanda":"Nova demanda";
+  $("fT").value=t?t.t:"";$("fW").value=t?t.dono:(F.who||"Ana");$("fD").value=t?t.prazo:"";
+  $("fP").value=t?String(t.fase):(F.phase||"1");$("fS").value=t?t.st:"todo";$("fO").value=t?(t.obs||""):"";
+  $("delBtn").hidden=!t;$("delBtn").textContent="Excluir";$("delBtn").dataset.sure="";
+  $("dlg").hidden=false;$("fT").focus();
+}
+const close=()=>{$("dlg").hidden=true;editing=null};
+$("addBtn").addEventListener("click",()=>{if(!db||!canWrite){fail({code:db?"invalid_argument":"x"});return}openDlg()});
+$("cancel").addEventListener("click",close);
+$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)close()});
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();if(!db)return;
+  const data={t:$("fT").value.trim(),dono:$("fW").value,prazo:$("fD").value,fase:Number($("fP").value),st:$("fS").value,obs:$("fO").value.trim(),ts:Date.now()};
+  if(!data.t)return;
+  const id=editing?editing.id:newId();
+  close();
+  try{await store.save(id,data);await load()}catch(err){fail(err)}
+});
+$("delBtn").addEventListener("click",async()=>{
+  const b=$("delBtn");if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Confirmar exclusão";return}
+  const id=editing&&editing.id;close();if(!id||!db)return;
+  try{await store.remove(id);tasks=tasks.filter(t=>t.id!==id);render()}catch(err){fail(err)}
+});
+
+async function load(){
+  const{data,error}=await sb.from(TABLE).select("*");
+  if(error){$("status").hidden=false;$("status").textContent="Não foi possível carregar as demandas agora.";return}
+  tasks=data.map(rowToTask);
+  $("status").hidden=!!tasks.length;
+  if(!tasks.length)$("status").textContent="Nenhuma demanda ainda. Use “+ Nova demanda” para começar.";
+  render();
+}
+let live=null;
+async function start(session){
+  if(!session){db=null;tasks=[];render();$("login").hidden=false;$("me").hidden=true;$("status").hidden=true;return}
+  db=sb;$("login").hidden=true;
+  $("me").hidden=false;$("me").innerHTML=`Conectada como ${esc(session.user.email)} <button id="out">Sair</button>`;
+  $("status").hidden=false;$("status").textContent="Carregando demandas…";
+  await load();
+  if(!live)live=sb.channel("tarefas-live").on("postgres_changes",{event:"*",schema:"public",table:TABLE},p=>{
+    if(p.eventType==="DELETE")tasks=tasks.filter(t=>t.id!==p.old.id);
+    else{const n=rowToTask(p.new);const i=tasks.findIndex(t=>t.id===n.id);if(i>=0)tasks[i]=n;else tasks.push(n)}
+    render();
+  }).subscribe();
+}
+$("me").addEventListener("click",async e=>{if(e.target.id==="out"){await sb.auth.signOut()}});
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();const email=$("email").value.trim();if(!email)return;
+  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("#")[0]}});
+  $("login").querySelector("p").textContent=error?"Não foi possível enviar o link. Confira o e-mail e tente de novo.":"Pronto! Abra o link que chegou no seu e-mail para entrar.";
+});
+
+render();
+if(!sb){
+  $("status").textContent="Painel ainda não conectado ao banco. Preencha o arquivo config.js com os dados do Supabase (veja o README).";
+}else{
+  sb.auth.getSession().then(({data})=>start(data.session));
+  sb.auth.onAuthStateChange((_ev,session)=>start(session));
+}
+}
+</script>
+</body>
+</html>
