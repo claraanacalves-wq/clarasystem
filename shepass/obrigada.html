@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Você está na lista · ShePass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:ital,wght@1,700&display=swap">
+<style>
+:root{color-scheme:light;--rosa:#DC3A62;--prof:#B8264D;--blush:#FBE4EA;--ameixa:#2A0A1B;--suave:#6E5A64;--branco:#FFFDFD}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font:16px/1.6 Poppins,Arial,sans-serif;color:var(--ameixa);
+background-color:var(--blush);background-image:linear-gradient(90deg,rgba(220,58,98,.22) 50%,transparent 50%),linear-gradient(rgba(220,58,98,.22) 50%,transparent 50%);background-size:56px 56px}
+.card{position:relative;width:min(520px,100%);background:var(--branco);border-radius:24px;padding:40px 32px 36px;text-align:center;box-shadow:0 18px 40px rgba(42,10,27,.16)}
+.card::before,.card::after{content:"";position:absolute;top:58%;width:32px;height:32px;border-radius:50%;background:var(--blush)}
+.card::before{left:-16px}.card::after{right:-16px}
+img{width:150px;height:auto}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.1;margin:18px 0 10px}
+h1 i{font-family:'Playfair Display',Georgia,serif;color:var(--prof)}
+p{color:var(--suave);margin:0 0 8px}
+.cut{border-top:3px dashed #F06C8C;margin:24px 0}
+a.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:999px;background:var(--rosa);color:var(--branco);font-weight:700;font-size:17px;text-decoration:none}
+a.btn:focus-visible{outline:3px solid var(--ameixa);outline-offset:3px}
+.small{font-size:14px;margin-top:16px}.small a{color:var(--prof);font-weight:600}
+</style>
+</head>
+<body>
+<main class="card">
+<img src="logo.png" alt="ShePass">
+<h1>Você está na <i>lista!</i> 💗</h1>
+<p>Assim que o app abrir, no dia 08/03, você fica sabendo antes de todo mundo.</p>
+<div class="cut"></div>
+<p><b style="color:var(--ameixa)">Último passo:</b> entre no grupo do WhatsApp. É lá que chegam primeiro os parceiros, o evento de lançamento e as condições para quem está na lista.</p>
+<p style="margin:18px 0 0"></p>
+<a class="btn" href="https://chat.whatsapp.com/Fg6coM4y0JQ4FO7XF2evx7">Entrar no grupo do WhatsApp</a>
+<p class="small">E segue a gente no <a href="https://instagram.com/shepasslondrina">@shepasslondrina</a> para acompanhar a contagem regressiva.</p>
+</main>
+</body>
+</html>
