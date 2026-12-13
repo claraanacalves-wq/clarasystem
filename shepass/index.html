@@ -61,7 +61,7 @@ nav a{color:var(--ameixa);text-decoration:none}nav .btn{min-height:44px;padding:
 <section class="hero" id="topo"><div class="wrap">
 <div>
 <h1>Seu passe pra viver Londrina <span class="it">gastando menos</span></h1>
-<p class="lead">A ShePass é um app de benefícios só para mulheres: descontos, brindes e mimos nos cafés, salões, studios e lojas da cidade. Mostrou o QR, economizou.</p>
+<p class="lead">O ShePass é um app de benefícios só para mulheres: descontos, brindes e mimos nos cafés, salões, studios e lojas da cidade. Mostrou o QR, economizou.</p>
 <div class="ctas"><a class="btn main js-lista" href="#">Quero entrar na lista de espera</a><a class="btn sec" href="#empresas">Tenho uma empresa</a></div>
 <p class="when">O app chega em 08/03/2027, no Dia da Mulher.</p>
 </div>
@@ -172,11 +172,11 @@ nav a{color:var(--ameixa);text-decoration:none}nav .btn{min-height:44px;padding:
 </div>
 <fieldset><legend>O que você mais ama fazer na cidade?</legend><div class="chips" id="interesses"></div></fieldset>
 <div class="two">
-<div class="f"><label for="origem">Como conheceu a ShePass?</label><select id="origem" required><option value="">Escolha</option><option>Instagram</option><option>TikTok</option><option>Indicação de amiga</option><option>Embaixadora ShePass</option><option>Evento</option><option>Outro</option></select></div>
+<div class="f"><label for="origem">Como conheceu o ShePass?</label><select id="origem" required><option value="">Escolha</option><option>Instagram</option><option>TikTok</option><option>Indicação de amiga</option><option>Embaixadora ShePass</option><option>Evento</option><option>Outro</option></select></div>
 <div class="f"><label for="emb">Cupom ou nome da embaixadora</label><input type="text" id="emb" maxlength="80" placeholder="Se alguém te indicou"></div>
 </div>
 <input class="hp" type="text" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="ok f"><input type="checkbox" id="lgpd" required> Autorizo a ShePass a me enviar novidades por WhatsApp e e-mail e a usar meus dados para anúncios personalizados, conforme a LGPD. Posso pedir a remoção a qualquer momento.</label>
+<label class="ok f"><input type="checkbox" id="lgpd" required> Autorizo o ShePass a me enviar novidades por WhatsApp e e-mail e a usar meus dados para anúncios personalizados, conforme a LGPD. Posso pedir a remoção a qualquer momento.</label>
 <button type="submit" id="send">Quero entrar na lista</button>
 <p class="msg" id="msg" role="status"></p>
 </form>
@@ -222,7 +222,7 @@ nav a{color:var(--ameixa);text-decoration:none}nav .btn{min-height:44px;padding:
 <section class="band emp" id="empresas"><div class="wrap">
 <p class="eyeb">Para empresas</p>
 <h2>Estamos selecionando os <span class="it">parceiros fundadores</span></h2>
-<p class="sub">Se o seu negócio tem a cara das mulheres de Londrina (café, beleza, bem-estar, moda, experiências), a ShePass leva cliente nova até a sua porta. Sem mensalidade e sem taxa por uso.</p>
+<p class="sub">Se o seu negócio tem a cara das mulheres de Londrina (café, beleza, bem-estar, moda, experiências), o ShePass leva cliente nova até a sua porta. Sem mensalidade e sem taxa por uso.</p>
 <div class="grid">
 <div class="cell"><h3>Clientes novas</h3><p>Assinantes que já pagaram pelo passe e chegam prontas para usar.</p></div>
 <div class="cell"><h3>Painel próprio</h3><p>Suba quantas ofertas quiser, mude ou pause quando quiser, com aprovação da nossa equipe.</p></div>
@@ -269,7 +269,7 @@ $('form').addEventListener('submit',async e=>{
   if(nome.length<2)return say('Conta pra gente o seu nome.');
   if(!w)return say('Confira o WhatsApp: DDD + número, por exemplo 43 99999-9999.');
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return say('Confira o seu e-mail.');
-  if(!$('idade').value||!$('regiao').value||!$('origem').value)return say('Escolha idade, região e como conheceu a ShePass.');
+  if(!$('idade').value||!$('regiao').value||!$('origem').value)return say('Escolha idade, região e como conheceu o ShePass.');
   if(!interesses.length)return say('Marque pelo menos uma coisa que você ama fazer.');
   if(!$('lgpd').checked)return say('Para entrar na lista, marque a autorização.');
   if(!sb)return say('Não foi possível enviar agora. Tente de novo em instantes.');
